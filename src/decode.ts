@@ -1,4 +1,5 @@
-import type { ParsedItem, Type } from "./types";
+import {type ParsedItem, type Type, WireType} from "./types";
+import {readVarInt} from "./read";
 
 /**
  * Decode all bytes
@@ -41,9 +42,11 @@ export function decodeItem(
  * @param byte Current byte
  */
 export function getType(iterator: ArrayIterator<number>, byte: number): Type {
+	const wireType: WireType = byte & 0x07;
+
 	return {
 		fieldNumber: byte >> 3, // Get 5 bits from left
-		wireType: byte & 0x07, // Get 3 bits from right
-		length: undefined, // TODO: read for length-delimited type
+		wireType: wireType, // Get 3 bits from right
+		length: wireType === WireType.LengthDelimited ? readVarInt(iterator, iterator.next().value!) : undefined,
 	};
 }
