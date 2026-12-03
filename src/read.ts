@@ -10,20 +10,20 @@ export function readVarInt(
 ): number {
 	let result: number = 0;
 
+	let factor: number = 1;
 	let current: number | undefined = byte;
 	do {
 		// In each iteration, look at current byte - take into account if it has next byte and if it is continuation of previous byte
-
-		const isContinuation = result !== 0; // If result is not 0, it means this is one of the next bytes of the number
 		const hasNext = current >= 128; // If first bit on left is 1 (meaning 128 or more - which in binary is 10000000)
 		const increment = hasNext ? (current - 128) : current; // How much on increment result by - if has next - reduce 128
-		result += !hasNext && isContinuation ? (increment * 128) : increment; // When it has no next and is continuation - multiply increment by 128
+		result += increment * factor; // Use factor to get current increment (1, 128, 16384, 2097152, ...)
 
 		if (!hasNext) {
 			break;
 		}
 
 		current = iterator.next().value;
+		factor *= 128; // Each next step has to be multiplied by 128 (as we are progressively getting bigger)
 	} while (current !== undefined);
 
 	return result;
