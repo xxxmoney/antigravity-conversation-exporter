@@ -42,10 +42,11 @@ export function decodeItem(
  * @param byte Current byte
  */
 export function getType(iterator: ArrayIterator<number>, byte: number): Type {
-	const wireType: WireType = byte & 0x07;
+	const value = readVarInt(iterator, byte); // Can be VarInt itself
+	const wireType: WireType = value & 0x07; // Get 3 bits from right
 
 	return {
-		fieldNumber: byte >> 3, // Get 5 bits from left
+		fieldNumber: value >>> 3, // Get 5 bits from left - triple shift to get unsigned number
 		wireType: wireType, // Get 3 bits from right
 		length: wireType === WireType.LengthDelimited ? readVarInt(iterator, iterator.next().value!) : undefined,
 	};

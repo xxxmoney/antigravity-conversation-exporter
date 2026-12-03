@@ -13,6 +13,16 @@ describe("getType", () => {
 		expect(type.length).toEqual(undefined);
 	});
 
+	test("type of varint number big field number", () => {
+		const bytes = [0b1000_0000, 0b0000_0011];
+		const iterator = bytes.values();
+		const type = getType(iterator, iterator.next().value!);
+
+		expect(type.fieldNumber).toEqual(48);
+		expect(type.wireType).toEqual(WireType.VarInt);
+		expect(type.length).toEqual(undefined);
+	});
+
 	test("type of 64-bit number", () => {
 		const bytes = [0b00001_001];
 		const iterator = bytes.values();
