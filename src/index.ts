@@ -12,14 +12,14 @@ try {
 		"select idx, step_payload from steps where step_type = 14 limit 1",
 	);
 
-    // TODO: schema
+	// TODO: schema
 
 	const result = query.get();
 
-    if (result?.step_payload instanceof Uint8Array) {
+	if (result?.step_payload instanceof Uint8Array) {
 		const data = decode(result.step_payload);
 		console.log(data);
-    }
+	}
 } finally {
 	db.close();
 }

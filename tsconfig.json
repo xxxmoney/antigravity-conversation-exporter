@@ -20,6 +20,6 @@
 		"verbatimModuleSyntax": true,
 		"isolatedModules": true
 	},
-	"include": ["src/**/*"],
+	"include": ["src/**/*", "test/**/*"],
 	"exclude": ["node_modules", "dist", "biome.json", "**/*.test.ts"]
 }
