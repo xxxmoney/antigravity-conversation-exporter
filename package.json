@@ -1,0 +1,26 @@
+{
+  "name": "antigravity-conversation-exporter",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "lint": "biome check --write"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xxxmoney/antigravity-conversation-exporter.git"
+  },
+  "keywords": [],
+  "author": "Jakub Hána",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/xxxmoney/antigravity-conversation-exporter/issues"
+  },
+  "homepage": "https://github.com/xxxmoney/antigravity-conversation-exporter#readme",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "tsx": "^4.23.15"
+  }
+}
