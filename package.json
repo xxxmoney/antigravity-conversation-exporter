@@ -5,8 +5,9 @@
 	"main": "index.js",
 	"scripts": {
 		"start": "tsx src/index.ts",
-		"lint": "biome check --write"
-	},
+		"lint": "biome check --write",
+        "test": "vitest"
+    },
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/xxxmoney/antigravity-conversation-exporter.git"
@@ -22,6 +23,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@types/node": "^26.6.11",
-		"tsx": "^4.23.15"
+		"tsx": "^4.23.15",
+		"vitest": "^5.1.2"
 	}
 }
