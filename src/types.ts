@@ -3,7 +3,7 @@ export interface Type {
 	 * Number starting from 1 to represent the field
 	 * Used for mapping to .proto schema
 	 *
-	 * 5 bits from left from the byte
+	 * Everything from left except 3 bits from right
 	 */
 	fieldNumber: number;
 	/**

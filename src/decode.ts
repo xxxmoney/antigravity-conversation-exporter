@@ -46,7 +46,7 @@ export function getType(iterator: ArrayIterator<number>, byte: number): Type {
 	const wireType: WireType = value & 0x07; // Get 3 bits from right
 
 	return {
-		fieldNumber: value >>> 3, // Get 5 bits from left - triple shift to get unsigned number
+		fieldNumber: value >>> 3, // Get remaining bits from left - everything except 3 bits from right
 		wireType: wireType, // Get 3 bits from right
 		length: wireType === WireType.LengthDelimited ? readVarInt(iterator, iterator.next().value!) : undefined,
 	};
