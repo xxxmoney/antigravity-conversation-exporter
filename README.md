@@ -1,8 +1,9 @@
-
 # Antigravity Conversation Exporter
+
 - Simple script to let you export conversation from the Antigravity app
 
 ## Getting started
+
 - Clone the repository:
   - `git clone https://github.com/xxxmoney/antigravity-conversation-exporter`
 - Get node.js (https://nodejs.org/en/download/)
@@ -12,9 +13,11 @@
   - `npm run start`
 
 ## Usage
+
 - TODO
 
 ## Notes on conversation format
+
 - Antigravity stores conversations on .db SQLite files
   - on Windows: `C:\Users\%username%\.gemini\antigravity\conversations`
 - Important tables
@@ -38,4 +41,4 @@
       - `step_payload`
         - `Protobuf` format
         - Should contain the actual content
-
+        - Can be decoded and inspected from HEX: [Decoder](https://protobuf-decoder.netlify.app)
