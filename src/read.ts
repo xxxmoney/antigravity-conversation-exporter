@@ -37,12 +37,20 @@ export function readVarInt(
 	return result;
 }
 
+/**
+ * Read current byte (bytes) as 32bit number
+ *
+ * Take 4 bytes and read them as 32 bit unsigned number
+ *
+ * @param iterator Protobuf bytes iterator
+ * @param byte Current byte
+ */
 export function readBit32(iterator: ArrayIterator<number>, byte: number): number {
 	const base = 256; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
 
 	const bytes = [byte];
 	for (let i = 0; i < 3; i++) {
-		bytes.push(iterator.next().value!);
+		bytes.push(iterator.next().value!); // TODO: check if undefined
 	}
 
 	let result: number = 0;
@@ -53,9 +61,6 @@ export function readBit32(iterator: ArrayIterator<number>, byte: number): number
 
 		factor *= base;
 	}
-
-	// Fix negative to positive - flip signed bit
-	result = result >>> 0;
 
 	return result;
 }
