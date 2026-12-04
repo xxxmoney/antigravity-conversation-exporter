@@ -40,7 +40,7 @@ export function decodeItem(
 			return { type, value };
 		}
 		case WireType.LengthDelimited: {
-			throw new Error("64-bit number decoding not implemented");
+			throw new Error("Length-delimited decoding not implemented");
 		}
 		case WireType.Bit32: {
 			throw new Error("32-bit number decoding not implemented");
