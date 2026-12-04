@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readVarInt } from "../src/read";
+import {readBit32, readVarInt} from "../src/read";
 
 describe("readVarInt", () => {
 	test.for([
@@ -19,3 +19,18 @@ describe("readVarInt", () => {
 		},
 	);
 });
+
+describe("readBit32", () => {
+	test.for([
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 0 },
+	])(
+		"readBit32 should read 32bit number from bytes as $expected",
+		({ bytes, expected }) => {
+			const iterator = bytes.values();
+			const firstByte = iterator.next().value!;
+			const result = readBit32(iterator, firstByte);
+
+			expect(result).toBe(expected);
+		},
+	);
+})

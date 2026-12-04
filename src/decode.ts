@@ -31,8 +31,27 @@ export function decodeItem(
 		return undefined;
 	}
 
-	// TODO: process current item
 	const type = getType(iterator, current.value);
+
+	// TODO: implement processing of wire types
+	switch (type.wireType) {
+		case WireType.VarInt: {
+			const value = readVarInt(iterator, iterator.next().value!);
+			return { type, value };
+		}
+		case WireType.LengthDelimited: {
+			throw new Error("64-bit number decoding not implemented");
+		}
+		case WireType.Bit32: {
+			throw new Error("32-bit number decoding not implemented");
+		}
+		case WireType.Bit64: {
+			throw new Error("64-bit number decoding not implemented");
+		}
+		default: {
+			throw new Error(`Unknown wire type: '${type.wireType}'`);
+		}
+	}
 }
 
 /**
