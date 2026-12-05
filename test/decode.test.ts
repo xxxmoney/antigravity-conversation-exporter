@@ -34,13 +34,33 @@ describe("getType", () => {
 	});
 
 	test("type of length delimited", () => {
-	    const bytes = [0b00001_010, 0b0_0000001];
+	    const bytes = [0b00001_010, 0b0_0000_0001];
 		const iterator = bytes.values();
 		const type = getType(iterator, iterator.next().value!);
 
 	    expect(type.fieldNumber).toEqual(1);
 	    expect(type.wireType).toEqual(WireType.LengthDelimited);
 	    expect(type.length).toEqual(1);
+	});
+
+	test("type of length delimited longer", () => {
+		const bytes = [0b00001_010, 0b1_0000000, 0b0_0000001];
+		const iterator = bytes.values();
+		const type = getType(iterator, iterator.next().value!);
+
+		expect(type.fieldNumber).toEqual(1);
+		expect(type.wireType).toEqual(WireType.LengthDelimited);
+		expect(type.length).toEqual(128);
+	});
+
+	test("type of length delimited longer mixed", () => {
+		const bytes = [0b00001_010, 0b1_0000001, 0b0_0000011];
+		const iterator = bytes.values();
+		const type = getType(iterator, iterator.next().value!);
+
+		expect(type.fieldNumber).toEqual(1);
+		expect(type.wireType).toEqual(WireType.LengthDelimited);
+		expect(type.length).toEqual(385);
 	});
 
 	test("type of 32-bit number", () => {

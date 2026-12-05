@@ -72,6 +72,7 @@ export function getType(iterator: ArrayIterator<number>, byte: number): Type {
 	let length: number | undefined = undefined;
 	if (wireType === WireType.LengthDelimited) {
 		length = iterator.next().value;
+		length = length ? readVarInt(iterator, length) : undefined;
 	}
 	if (wireType === WireType.LengthDelimited && length === undefined) {
 		throw new Error(`Unexpected end of data while reading length-delimited field: '${value}'`);
