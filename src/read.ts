@@ -46,7 +46,12 @@ export function readVarInt(
  * @param byte Current byte
  */
 export function readBit32(iterator: ArrayIterator<number>, byte: number): number {
-	// TODO: add comment explaining the process
+	// We have defined 4 bytes for the number
+	// So we use similar logic as in readVarInt
+	// - Except there is no need for bit to determine if there is next - as there are strictly 4
+	// - The base is 256 instead of 128
+	// So we just iterate the 4 bytes, calculate the increment for each by factor
+	// Factor is increasing by the base at the end of each iteration (as in the readVarInt)
 
 	const base = 256; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
 
