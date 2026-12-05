@@ -20,7 +20,7 @@ export function readVarInt(
 		// We then use factor - as each byte is base of 128, factor is multiplied by 128 each iteration
 		// Base 128 means each byte's increment is at some stage of the factor
 		// - Let's compare to typical numbers - base 10 - each digit is at some stage of the factor (1, 10, 100, 1000, ...)
-		// - This is same, but for bytes and base of 128
+		// - This is same, but for bytes and base of 128 (1, 128, 16384, 2097152, ...)
 
 		const hasNext = current >= base; // If first bit on left is 1 (meaning 128 (or more) - 128 in binary is 10000000)
 		const increment = hasNext ? (current - base) : current; // If it has next, we reduce the first bit - ie the 128
@@ -46,6 +46,8 @@ export function readVarInt(
  * @param byte Current byte
  */
 export function readBit32(iterator: ArrayIterator<number>, byte: number): number {
+	// TODO: add comment explaining the process
+
 	const base = 256; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
 
 	const bytes = [byte];
@@ -64,4 +66,6 @@ export function readBit32(iterator: ArrayIterator<number>, byte: number): number
 
 	return result;
 }
+
+// TODO: add read bit 64
 
