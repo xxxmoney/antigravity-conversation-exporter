@@ -87,7 +87,7 @@ export function readBit32(iterator: ArrayIterator<number>, byte: number): number
  * @param byte Current byte
  */
 export function readBit64(iterator: ArrayIterator<number>, byte: number): bigint {
-	// Works basically the same as readBit32 - except we take 4 bytes and use bigint chad
+	// Works basically the same as readBit32 - except we take 8 bytes and use bigint chad
 
 	const base = 256n; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
 	const byteCount = 8;
@@ -113,6 +113,3 @@ export function readBit64(iterator: ArrayIterator<number>, byte: number): bigint
 
 	return result;
 }
-
-// TODO: add read bit 64
-
