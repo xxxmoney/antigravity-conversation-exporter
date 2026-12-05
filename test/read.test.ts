@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {readBit32, readVarInt} from "../src/read";
+import {readBit32, readBit64, readVarInt} from "../src/read";
 
 describe("readVarInt", () => {
 	test.for([
@@ -52,4 +52,54 @@ describe("readBit32", () => {
 			expect(result).toBe(expected);
 		},
 	);
-})
+});
+
+describe("readBit64", () => {
+	test.for([
+		// No values - zero
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 0n },
+
+		// First byte - factor 1
+		{ bytes: [0b0000_0001, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 1n },
+		// Second byte - factor 256
+		{ bytes: [0b0000_0000, 0b0000_0001, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 256n },
+		// Third byte - factor 65,536
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0001, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 65_536n },
+		// Fourth byte - factor 16,777,216
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 16_777_216n },
+		// Fifth byte - factor 4,294,967,296
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 4_294_967_296n },
+		// Sixth byte - factor 1,099,511,627,776
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001, 0b0000_0000, 0b0000_0000], expected: 1_099_511_627_776n },
+		// Seventh byte - factor 281,474,976,710,656
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001, 0b0000_0000], expected: 281_474_976_710_656n },
+		// Eighth byte - factor 72,057,594,037,927,936
+		{ bytes: [0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001], expected: 72_057_594_037_927_936n },
+
+		// First byte full - 255 * 1 ("without" factor)
+		{ bytes: [0b1111_1111, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 255n * 1n },
+		// Second byte full - 255 * 256 (one factor)
+		{ bytes: [0b0000_00000, 0b1111_1111, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 255n * 256n },
+		// Third byte full - 255 * 256*256 (two factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b1111_1111, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 255n * 256n*256n },
+		// Fourth byte full - 255 * 256*256 (three factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b0000_0000, 0b1111_1111, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 255n * 256n*256n*256n },
+		// Fifth byte full - 255 * 256*256 (four factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b1111_1111, 0b0000_0000, 0b0000_0000, 0b0000_0000], expected: 255n * 256n*256n*256n*256n },
+		// Sixth byte full - 255 * 256*256 (five factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b1111_1111, 0b0000_0000, 0b0000_0000], expected: 255n * 256n*256n*256n*256n*256n },
+		// Seventh byte full - 255 * 256*256 (six factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b1111_1111, 0b0000_0000], expected: 255n * 256n*256n*256n*256n*256n*256n },
+		// Eighth byte full - 255 * 256*256 (seven factor)
+		{ bytes: [0b0000_00000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000, 0b1111_1111], expected: 255n * 256n*256n*256n*256n*256n*256n*256n },
+	])(
+		"readBit64 should read 64bit number from bytes as $expected",
+		({ bytes, expected }) => {
+			const iterator = bytes.values();
+			const firstByte = iterator.next().value!;
+			const result = readBit64(iterator, firstByte);
+
+			expect(result).toBe(expected);
+		},
+	);
+});

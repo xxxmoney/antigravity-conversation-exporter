@@ -40,7 +40,7 @@ export function readVarInt(
 /**
  * Read current byte (bytes) as 32bit number
  *
- * Take 4 bytes and read them as 32 bit unsigned number
+ * Take 4 bytes and read them as 32bit unsigned number
  *
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
@@ -54,15 +54,57 @@ export function readBit32(iterator: ArrayIterator<number>, byte: number): number
 	// Factor is increasing by the base at the end of each iteration (as in the readVarInt)
 
 	const base = 256; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
+	const byteCount = 4;
 
 	const bytes = [byte];
-	for (let i = 0; i < 3; i++) {
-		bytes.push(iterator.next().value!); // TODO: check if undefined
+	for (let i = 0; i < byteCount - 1; i++) {
+		const nextByte = iterator.next().value;
+		if (nextByte === undefined) {
+			throw new Error(`Unexpected end of data while reading 32-bit number`);
+		}
+
+		bytes.push(nextByte);
 	}
 
 	let result: number = 0;
 
 	let factor: number = 1;
+	for (const current of bytes) {
+		result += current * factor;
+
+		factor *= base;
+	}
+
+	return result;
+}
+
+/**
+ * Read current byte (bytes) as 64bit number
+ *
+ * Take 8 bytes and read them as 64bit unsigned number
+ *
+ * @param iterator Protobuf bytes iterator
+ * @param byte Current byte
+ */
+export function readBit64(iterator: ArrayIterator<number>, byte: number): bigint {
+	// Works basically the same as readBit32 - except we take 4 bytes and use bigint chad
+
+	const base = 256n; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
+	const byteCount = 8;
+
+	const bytes = [BigInt(byte)];
+	for (let i = 0; i < byteCount - 1; i++) {
+		const nextByte = iterator.next().value;
+		if (nextByte === undefined) {
+			throw new Error(`Unexpected end of data while reading 64-bit number`);
+		}
+
+		bytes.push(BigInt(nextByte));
+	}
+
+	let result: bigint = 0n;
+
+	let factor: bigint = 1n;
 	for (const current of bytes) {
 		result += current * factor;
 
