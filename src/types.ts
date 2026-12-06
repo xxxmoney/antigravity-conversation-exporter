@@ -42,3 +42,8 @@ export interface ParsedItem {
 	type: Type;
 	value: number | bigint | string | ParsedItem[];
 }
+
+/**
+ * Same as number, just used for clarity - in methods that work with numbers as bytes
+ */
+export type Byte = number;

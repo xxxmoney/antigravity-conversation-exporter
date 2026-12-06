@@ -1,3 +1,5 @@
+import type {Byte, ParsedItem} from "./types";
+
 /**
  * Read current byte (bytes) as varint number
  *
@@ -5,8 +7,8 @@
  * @param byte Current byte
  */
 export function readVarInt(
-	iterator: ArrayIterator<number>,
-	byte: number,
+	iterator: ArrayIterator<Byte>,
+	byte: Byte,
 ): number {
 	const base = 128; // Base 128 - each byte is base of 128 (1, 128, 16384, 2097152, ...)
 
@@ -45,7 +47,7 @@ export function readVarInt(
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readBit32(iterator: ArrayIterator<number>, byte: number): number {
+export function readBit32(iterator: ArrayIterator<Byte>, byte: Byte): number {
 	// We have defined 4 bytes for the number
 	// So we use similar logic as in readVarInt
 	// - Except there is no need for bit to determine if there is next - as there are strictly 4
@@ -86,7 +88,7 @@ export function readBit32(iterator: ArrayIterator<number>, byte: number): number
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readBit64(iterator: ArrayIterator<number>, byte: number): bigint {
+export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 	// Works basically the same as readBit32 - except we take 8 bytes and use bigint chad
 
 	const base = 256n; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
@@ -112,4 +114,17 @@ export function readBit64(iterator: ArrayIterator<number>, byte: number): bigint
 	}
 
 	return result;
+}
+
+/**
+ * Read length delimited value (string, number, bytes or nested item(s))
+ *
+ * @param iterator Protobuf bytes iterator
+ * @param byte Current byte
+ * @param length Number of bytes to read to get value
+ */
+export function readLengthDelimited(iterator: ArrayIterator<Byte>, byte: Byte, length: number): string | number | bigint | Byte[] | ParsedItem[] {
+	throw new Error("Length-delimited decoding not implemented YET");
+
+	// TODO: handle try/catch reading - to string, numbers, big number, items or bytes
 }
