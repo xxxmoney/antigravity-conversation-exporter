@@ -117,13 +117,13 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 }
 
 /**
- * Read length delimited value (string, number, bytes or nested item(s))
+ * Read length delimited value (string, nested item(s) or bytes)
  *
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
- * @param length Number of bytes to read to get value
+ * @param length Count of bytes to read to get whole value
  */
-export function readLengthDelimited(iterator: ArrayIterator<Byte>, byte: Byte, length: number): string | number | bigint | Byte[] | ParsedItem[] {
+export function readLengthDelimited(iterator: ArrayIterator<Byte>, byte: Byte, length: number): string | ParsedItem[] | Byte[] {
 	throw new Error("Length-delimited decoding not implemented YET");
 
 	// TODO: handle try/catch reading - to string, numbers, big number, items or bytes
