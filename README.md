@@ -20,6 +20,12 @@
 
 - Antigravity stores conversations on .db SQLite files
   - on Windows: `C:\Users\%username%\.gemini\antigravity\conversations`
+
+- Data format
+  - Main format of storing data is [Protobuf](https://developers.google.com/protocol-buffers)
+    - Shoutout to [Encoding Documentation](https://protobuf.dev/programming-guides/encoding/) and [This Article](https://victoriametrics.com/blog/go-protobuf/)
+      - So I could understand the hell it is lol
+
 - Important tables
   - `steps`
     - Basically each conversation message - either from user or assistant along with tool calls
