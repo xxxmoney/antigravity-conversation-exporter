@@ -40,7 +40,7 @@ export enum WireType {
 
 export interface ParsedItem {
 	type: Type;
-	value: number | bigint | string | ParsedItem[];
+	value: number | bigint | string | ParsedItem[] | Byte[];
 }
 
 /**
