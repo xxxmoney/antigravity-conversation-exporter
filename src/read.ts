@@ -126,5 +126,5 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 export function readLengthDelimited(iterator: ArrayIterator<Byte>, byte: Byte, length: number): string | ParsedItem[] | Byte[] {
 	throw new Error("Length-delimited decoding not implemented YET");
 
-	// TODO: handle try/catch reading - to string, numbers, big number, items or bytes
+	// TODO: handle try/catch reading - try decode string, if not try calling decode recursively, if not, just return the bytes
 }
