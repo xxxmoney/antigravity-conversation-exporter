@@ -160,7 +160,7 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 }
 
 /**
- * Read length delimited value (string or bytes)
+ * Read length delimited value (string, nested item(s) ot bytes)
  *
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
