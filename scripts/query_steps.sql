@@ -10,9 +10,9 @@ select * from
         select
             step_type,
             row_number() over (
-            partition by step_type
-            order by idx asc
-        ) as row_number,
+                partition by step_type
+                order by idx asc
+            ) as row_number,
             metadata,
             step_payload
         from steps as s

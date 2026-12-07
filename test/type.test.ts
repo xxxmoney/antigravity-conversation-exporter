@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getType } from "../src/decode";
+import { getType } from "../src/type";
 import { WireType } from "../src/types";
 
 describe("getType", () => {
