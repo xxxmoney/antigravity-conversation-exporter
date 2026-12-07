@@ -99,7 +99,7 @@ export function readBit32(iterator: ArrayIterator<Byte>, byte: Byte): number {
 	for (let i = 0; i < byteCount - 1; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
-			throw new Error(`Unexpected end of data while reading 32-bit number`);
+			throw new Error(`Unexpected end of data while reading 32-bit number from byte '${byte}'`);
 		}
 
 		bytes.push(nextByte);
@@ -135,7 +135,7 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 	for (let i = 0; i < byteCount - 1; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
-			throw new Error(`Unexpected end of data while reading 64-bit number`);
+			throw new Error(`Unexpected end of data while reading 64-bit number from byte '${byte}'`);
 		}
 
 		bytes.push(BigInt(nextByte));
@@ -166,11 +166,11 @@ export function readLengthDelimited(
 	length: number,
 ): string | Byte[] {
 	const bytes: Byte[] = [byte];
-	for (let i = 0; i < length; i++) {
+	for (let i = 0; i < length - 1; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
 			throw new Error(
-				`Unexpected end of data while reading length-delimited value of length '${length}'`,
+				`Unexpected end of data while reading length-delimited value from byte '${byte}' length '${length}'`,
 			);
 		}
 
@@ -183,7 +183,7 @@ export function readLengthDelimited(
 		return String.fromCharCode(...bytes); //Or maybe try TextDecoder ?
 	} catch (error) {
 		console.warn(
-			`Failed to decode length-delimited value as string, returning bytes instead, error: ${error}`,
+			`Failed to decode length-delimited value as string from byte '${byte}' length ${length}, returning bytes instead, error: ${error}`,
 		);
 
 		return bytes;
