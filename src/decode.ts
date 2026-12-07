@@ -1,5 +1,5 @@
 import { read } from "./read";
-import type {Byte, ParsedItem} from "./types";
+import type { Byte, ParsedItem } from "./types";
 
 /**
  * Decode all bytes

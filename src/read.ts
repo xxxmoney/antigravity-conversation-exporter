@@ -1,6 +1,6 @@
+import { decode } from "./decode";
 import { getType } from "./type";
 import { type Byte, type ParsedItem, WireType } from "./types";
-import {decode, decodeItem} from "./decode";
 
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -101,7 +101,9 @@ export function readBit32(iterator: ArrayIterator<Byte>, byte: Byte): number {
 	for (let i = 0; i < byteCount - 1; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
-			throw new Error(`Unexpected end of data while reading 32-bit number from byte '${byte}'`);
+			throw new Error(
+				`Unexpected end of data while reading 32-bit number from byte '${byte}'`,
+			);
 		}
 
 		bytes.push(nextByte);
@@ -137,7 +139,9 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 	for (let i = 0; i < byteCount - 1; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
-			throw new Error(`Unexpected end of data while reading 64-bit number from byte '${byte}'`);
+			throw new Error(
+				`Unexpected end of data while reading 64-bit number from byte '${byte}'`,
+			);
 		}
 
 		bytes.push(BigInt(nextByte));
@@ -179,10 +183,12 @@ export function readLengthDelimited(
 		bytes.push(nextByte);
 	}
 
-	try	{
+	try {
 		return decode(bytes.values()); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
-		console.warn(`Failed to parse nested items in length-delimited value: ${error}`);
+		console.warn(
+			`Failed to parse nested items in length-delimited value: ${error}`,
+		);
 	}
 
 	try {

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import {readBit32, readBit64, readLengthDelimited, readVarInt} from "../src/read";
+import {
+	readBit32,
+	readBit64,
+	readLengthDelimited,
+	readVarInt,
+} from "../src/read";
 
 describe("readVarInt", () => {
 	test.for([
@@ -235,8 +240,16 @@ describe("readBit64", () => {
 
 describe("readLengthDelimited", () => {
 	test.for([
-		{ bytes: [0b0110_1000, 0b0110_0101, 0b0110_1100, 0b0110_1100, 0b0110_1111], length: 5, expected: "hello" },
-		{ bytes: [0b0111_1000, 0b0110_0100, 0b0111_1000], length: 3, expected: "xdx" },
+		{
+			bytes: [0b0110_1000, 0b0110_0101, 0b0110_1100, 0b0110_1100, 0b0110_1111],
+			length: 5,
+			expected: "hello",
+		},
+		{
+			bytes: [0b0111_1000, 0b0110_0100, 0b0111_1000],
+			length: 3,
+			expected: "xdx",
+		},
 	])(
 		"readVarInt should read varint number from bytes as $expected",
 		({ bytes, length, expected }) => {
