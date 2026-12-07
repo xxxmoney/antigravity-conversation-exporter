@@ -5,6 +5,7 @@ import {
 	readLengthDelimited,
 	readVarInt,
 } from "../src/read";
+import {type ParsedItem, WireType} from "../src/types";
 
 describe("readVarInt", () => {
 	test.for([
@@ -240,15 +241,23 @@ describe("readBit64", () => {
 
 describe("readLengthDelimited", () => {
 	test.for([
+		// 'h', 'e', 'l', 'l', 'o'
 		{
 			bytes: [0b0110_1000, 0b0110_0101, 0b0110_1100, 0b0110_1100, 0b0110_1111],
 			length: 5,
 			expected: "hello",
 		},
+		// 'x', 'd', 'x'
 		{
 			bytes: [0b0111_1000, 0b0110_0100, 0b0111_1000],
 			length: 3,
 			expected: "xdx",
+		},
+		// Tag (field 1 wireType LEN), Length 2, 'o', 'k'
+		{
+			bytes: [0b00001_010, 0b0_0000010, 0b0110_1111, 0b0110_1011],
+			length: 4,
+			expected: [{ value: "ok", type: { fieldNumber: 1, wireType: WireType.LengthDelimited, length: 2 } }] as ParsedItem[],
 		},
 	])(
 		"readVarInt should read varint number from bytes as $expected",
@@ -257,7 +266,7 @@ describe("readLengthDelimited", () => {
 			const firstByte = iterator.next().value!;
 			const result = readLengthDelimited(iterator, firstByte, length);
 
-			expect(result).toBe(expected);
+			expect(result).toStrictEqual(expected);
 		},
 	);
 });
