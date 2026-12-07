@@ -1,15 +1,25 @@
 import { read } from "./read";
-import type { ParsedItem } from "./types";
+import type {Byte, ParsedItem} from "./types";
 
 /**
  * Decode all bytes
  *
- * @param data Protobuf bytes
+ * @param byteArray Protobuf byte array
  */
-export function decode(data: Uint8Array): ParsedItem[] {
+export function decodeFromByteArray(byteArray: Uint8Array): ParsedItem[] {
+	const iterator = byteArray[Symbol.iterator]();
+
+	return decode(iterator);
+}
+
+/**
+ * Decode all bytes
+ *
+ * @param iterator Protobuf bytes iterator
+ */
+export function decode(iterator: ArrayIterator<Byte>): ParsedItem[] {
 	const parsedItems: ParsedItem[] = [];
 
-	const iterator = data[Symbol.iterator]();
 	let items: ParsedItem[] | undefined;
 	while ((items = decodeItem(iterator))) {
 		parsedItems.push(...items);
@@ -24,7 +34,7 @@ export function decode(data: Uint8Array): ParsedItem[] {
  * @param iterator Protobuf bytes iterator
  */
 export function decodeItem(
-	iterator: ArrayIterator<number>,
+	iterator: ArrayIterator<Byte>,
 ): ParsedItem[] | undefined {
 	const current = iterator.next();
 	if (current.done) {

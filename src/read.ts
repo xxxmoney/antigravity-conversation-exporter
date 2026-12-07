@@ -1,6 +1,6 @@
 import { getType } from "./type";
 import { type Byte, type ParsedItem, WireType } from "./types";
-import {decodeItem} from "./decode";
+import {decode, decodeItem} from "./decode";
 
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -179,26 +179,19 @@ export function readLengthDelimited(
 		bytes.push(nextByte);
 	}
 
-	const nestedIterator = bytes.values();
-	const nestedParsedItems: ParsedItem[] = [];
-	let nestedItems: ParsedItem[] | undefined;
 	try	{
-		while ((nestedItems = decodeItem(nestedIterator))) {
-			nestedParsedItems.push(...nestedItems);
-		}
-
-		return nestedParsedItems;
+		return decode(bytes.values()); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
 		console.warn(`Failed to parse nested items in length-delimited value: ${error}`);
 	}
 
 	try {
-		return textDecoder.decode(new Uint8Array(bytes));
+		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
 	} catch (error) {
 		console.warn(
 			`Failed to decode length-delimited value as string from byte '${byte}' length ${length}, returning bytes instead, error: ${error}`,
 		);
 
-		return bytes;
+		return bytes; // If all fails returns just the bytes
 	}
 }

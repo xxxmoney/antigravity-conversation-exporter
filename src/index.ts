@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { decode } from "./decode";
+import { decodeFromByteArray } from "./decode";
 
 const path =
 	"C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
@@ -16,7 +16,7 @@ try {
 	const result = query.get();
 
 	if (result?.step_payload instanceof Uint8Array) {
-		const data = decode(result.step_payload);
+		const data = decodeFromByteArray(result.step_payload);
 		console.log(data);
 	}
 } finally {
