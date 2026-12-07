@@ -1,5 +1,5 @@
 import { readVarInt } from "./read";
-import {type Type, WireType} from "./types";
+import { type Type, WireType } from "./types";
 
 /**
  * Get type of current item to decode

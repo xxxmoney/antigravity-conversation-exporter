@@ -1,10 +1,7 @@
-import {type Byte, type ParsedItem, WireType} from "./types";
-import {getType} from "./type";
+import { getType } from "./type";
+import { type Byte, type ParsedItem, WireType } from "./types";
 
-export function read(
-	iterator: ArrayIterator<Byte>,
-	byte: Byte,
-): ParsedItem {
+export function read(iterator: ArrayIterator<Byte>, byte: Byte): ParsedItem {
 	const type = getType(iterator, byte);
 
 	const firstByteValue = iterator.next().value;
@@ -22,7 +19,7 @@ export function read(
 		case WireType.LengthDelimited: {
 			if (type.length === undefined) {
 				throw new Error(
-					`Length is undefined for length-delimited type: '${JSON.stringify(type,)}'`,
+					`Length is undefined for length-delimited type: '${JSON.stringify(type)}'`,
 				);
 			}
 
@@ -172,7 +169,9 @@ export function readLengthDelimited(
 	for (let i = 0; i < length; i++) {
 		const nextByte = iterator.next().value;
 		if (nextByte === undefined) {
-			throw new Error(`Unexpected end of data while reading length-delimited value of length '${length}'`);
+			throw new Error(
+				`Unexpected end of data while reading length-delimited value of length '${length}'`,
+			);
 		}
 
 		bytes.push(nextByte);
@@ -183,7 +182,9 @@ export function readLengthDelimited(
 	try {
 		return String.fromCharCode(...bytes); //Or maybe try TextDecoder ?
 	} catch (error) {
-		console.warn(`Failed to decode length-delimited value as string, returning bytes instead, error: ${error}`);
+		console.warn(
+			`Failed to decode length-delimited value as string, returning bytes instead, error: ${error}`,
+		);
 
 		return bytes;
 	}

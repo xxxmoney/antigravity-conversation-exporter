@@ -1,6 +1,5 @@
-import {read, readVarInt} from "./read";
-import { getType } from "./type";
-import { type ParsedItem, type Type, WireType } from "./types";
+import { read } from "./read";
+import type { ParsedItem } from "./types";
 
 /**
  * Decode all bytes
