@@ -17,13 +17,7 @@ export function read(iterator: ArrayIterator<Byte>, byte: Byte): ParsedItem {
 			return { type, value };
 		}
 		case WireType.LengthDelimited: {
-			if (type.length === undefined) {
-				throw new Error(
-					`Length is undefined for length-delimited type: '${JSON.stringify(type)}'`,
-				);
-			}
-
-			const value = readLengthDelimited(iterator, firstByteValue, type.length);
+			const value = readLengthDelimited(iterator, firstByteValue, type.length!); // Length is already checked in getType
 			return { type, value };
 		}
 		case WireType.Bit32: {

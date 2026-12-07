@@ -18,13 +18,13 @@ export function getType(iterator: ArrayIterator<number>, byte: number): Type {
 	}
 	if (wireType === WireType.LengthDelimited && length === undefined) {
 		throw new Error(
-			`Unexpected end of data while reading length-delimited field: '${value}'`,
+			`Failed to read length of length-delimited from byte '${byte}' field '${value}'`,
 		);
 	}
 
 	return {
 		fieldNumber: value >>> 3, // Get remaining bits from left - everything except 3 bits from right
-		wireType: wireType, // Get 3 bits from right
+		wireType: wireType,
 		length: length,
 	};
 }
