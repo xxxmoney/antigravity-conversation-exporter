@@ -186,7 +186,7 @@ export function readLengthDelimited(
 	try {
 		return decode(bytes.values()); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
-		console.warn(
+		console.debug(
 			`Failed to parse nested items in length-delimited value: ${error}`,
 		);
 	}
@@ -194,7 +194,7 @@ export function readLengthDelimited(
 	try {
 		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
 	} catch (error) {
-		console.warn(
+		console.debug(
 			`Failed to decode length-delimited value as string from byte '${byte}' length ${length}, returning bytes instead, error: ${error}`,
 		);
 
