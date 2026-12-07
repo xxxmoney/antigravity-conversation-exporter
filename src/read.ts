@@ -1,7 +1,10 @@
 import { getType } from "./type";
 import { type Byte, type ParsedItem, WireType } from "./types";
+import {decodeItem} from "./decode";
 
-export function read(iterator: ArrayIterator<Byte>, byte: Byte): ParsedItem {
+const textDecoder = new TextDecoder("utf-8", { fatal: true });
+
+export function read(iterator: ArrayIterator<Byte>, byte: Byte): ParsedItem[] {
 	const type = getType(iterator, byte);
 
 	const firstByteValue = iterator.next().value;
@@ -14,19 +17,24 @@ export function read(iterator: ArrayIterator<Byte>, byte: Byte): ParsedItem {
 	switch (type.wireType) {
 		case WireType.VarInt: {
 			const value = readVarInt(iterator, firstByteValue);
-			return { type, value };
+			return [{ type, value }];
 		}
 		case WireType.LengthDelimited: {
 			const value = readLengthDelimited(iterator, firstByteValue, type.length!); // Length is already checked in getType
-			return { type, value };
+
+			if (typeof value === "string" || Array.isArray(value)) {
+				return [{ type, value }];
+			}
+
+			return value;
 		}
 		case WireType.Bit32: {
 			const value = readBit32(iterator, firstByteValue);
-			return { type, value };
+			return [{ type, value }];
 		}
 		case WireType.Bit64: {
 			const value = readBit64(iterator, firstByteValue);
-			return { type, value };
+			return [{ type, value }];
 		}
 		default: {
 			throw new Error(`Unknown wire type: '${type.wireType}'`);
@@ -158,7 +166,7 @@ export function readLengthDelimited(
 	iterator: ArrayIterator<Byte>,
 	byte: Byte,
 	length: number,
-): string | Byte[] {
+): string | ParsedItem[] | Byte[] {
 	const bytes: Byte[] = [byte];
 	for (let i = 0; i < length - 1; i++) {
 		const nextByte = iterator.next().value;
@@ -171,10 +179,21 @@ export function readLengthDelimited(
 		bytes.push(nextByte);
 	}
 
-	// TODO: maybe make copy of iterator and run recursively to parse nested items?
+	const nestedIterator = bytes.values();
+	const nestedParsedItems: ParsedItem[] = [];
+	let nestedItems: ParsedItem[] | undefined;
+	try	{
+		while ((nestedItems = decodeItem(nestedIterator))) {
+			nestedParsedItems.push(...nestedItems);
+		}
+
+		return nestedParsedItems;
+	} catch (error) {
+		console.warn(`Failed to parse nested items in length-delimited value: ${error}`);
+	}
 
 	try {
-		return String.fromCharCode(...bytes); //Or maybe try TextDecoder ?
+		return textDecoder.decode(new Uint8Array(bytes));
 	} catch (error) {
 		console.warn(
 			`Failed to decode length-delimited value as string from byte '${byte}' length ${length}, returning bytes instead, error: ${error}`,

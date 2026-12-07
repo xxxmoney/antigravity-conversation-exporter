@@ -10,9 +10,9 @@ export function decode(data: Uint8Array): ParsedItem[] {
 	const parsedItems: ParsedItem[] = [];
 
 	const iterator = data[Symbol.iterator]();
-	let item: ParsedItem | undefined;
-	while ((item = decodeItem(iterator))) {
-		parsedItems.push(item);
+	let items: ParsedItem[] | undefined;
+	while ((items = decodeItem(iterator))) {
+		parsedItems.push(...items);
 	}
 
 	return parsedItems;
@@ -25,7 +25,7 @@ export function decode(data: Uint8Array): ParsedItem[] {
  */
 export function decodeItem(
 	iterator: ArrayIterator<number>,
-): ParsedItem | undefined {
+): ParsedItem[] | undefined {
 	const current = iterator.next();
 	if (current.done) {
 		return undefined;
