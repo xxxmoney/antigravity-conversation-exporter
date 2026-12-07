@@ -34,13 +34,13 @@ describe("getType", () => {
 	});
 
 	test("type of length delimited", () => {
-	    const bytes = [0b00001_010, 0b0_0000_0001];
+		const bytes = [0b00001_010, 0b0_0000_0001];
 		const iterator = bytes.values();
 		const type = getType(iterator, iterator.next().value!);
 
-	    expect(type.fieldNumber).toEqual(1);
-	    expect(type.wireType).toEqual(WireType.LengthDelimited);
-	    expect(type.length).toEqual(1);
+		expect(type.fieldNumber).toEqual(1);
+		expect(type.wireType).toEqual(WireType.LengthDelimited);
+		expect(type.length).toEqual(1);
 	});
 
 	test("type of length delimited longer", () => {

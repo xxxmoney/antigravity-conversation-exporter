@@ -1,4 +1,47 @@
-import type {Byte, ParsedItem} from "./types";
+import {type Byte, type ParsedItem, WireType} from "./types";
+import {getType} from "./type";
+
+export function read(
+	iterator: ArrayIterator<Byte>,
+	byte: Byte,
+): ParsedItem {
+	const type = getType(iterator, byte);
+
+	const firstByteValue = iterator.next().value;
+	if (firstByteValue === undefined) {
+		throw new Error(
+			`Unexpected end of data for type: '${JSON.stringify(type)}'`,
+		);
+	}
+
+	switch (type.wireType) {
+		case WireType.VarInt: {
+			const value = readVarInt(iterator, firstByteValue);
+			return { type, value };
+		}
+		case WireType.LengthDelimited: {
+			if (type.length === undefined) {
+				throw new Error(
+					`Length is undefined for length-delimited type: '${JSON.stringify(type,)}'`,
+				);
+			}
+
+			const value = readLengthDelimited(iterator, firstByteValue, type.length);
+			return { type, value };
+		}
+		case WireType.Bit32: {
+			const value = readBit32(iterator, firstByteValue);
+			return { type, value };
+		}
+		case WireType.Bit64: {
+			const value = readBit64(iterator, firstByteValue);
+			return { type, value };
+		}
+		default: {
+			throw new Error(`Unknown wire type: '${type.wireType}'`);
+		}
+	}
+}
 
 /**
  * Read current byte (bytes) as varint number
@@ -6,10 +49,7 @@ import type {Byte, ParsedItem} from "./types";
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readVarInt(
-	iterator: ArrayIterator<Byte>,
-	byte: Byte,
-): number {
+export function readVarInt(iterator: ArrayIterator<Byte>, byte: Byte): number {
 	const base = 128; // Base 128 - each byte is base of 128 (1, 128, 16384, 2097152, ...)
 
 	let result: number = 0;
@@ -25,7 +65,7 @@ export function readVarInt(
 		// - This is same, but for bytes and base of 128 (1, 128, 16384, 2097152, ...)
 
 		const hasNext = current >= base; // If first bit on left is 1 (meaning 128 (or more) - 128 in binary is 10000000)
-		const increment = hasNext ? (current - base) : current; // If it has next, we reduce the first bit - ie the 128
+		const increment = hasNext ? current - base : current; // If it has next, we reduce the first bit - ie the 128
 		result += increment * factor; // Use factor to get current increment
 
 		if (!hasNext) {
@@ -117,14 +157,34 @@ export function readBit64(iterator: ArrayIterator<Byte>, byte: Byte): bigint {
 }
 
 /**
- * Read length delimited value (string, nested item(s) or bytes)
+ * Read length delimited value (string or bytes)
  *
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  * @param length Count of bytes to read to get whole value
  */
-export function readLengthDelimited(iterator: ArrayIterator<Byte>, byte: Byte, length: number): string | ParsedItem[] | Byte[] {
-	throw new Error("Length-delimited decoding not implemented YET");
+export function readLengthDelimited(
+	iterator: ArrayIterator<Byte>,
+	byte: Byte,
+	length: number,
+): string | Byte[] {
+	const bytes: Byte[] = [byte];
+	for (let i = 0; i < length; i++) {
+		const nextByte = iterator.next().value;
+		if (nextByte === undefined) {
+			throw new Error(`Unexpected end of data while reading length-delimited value of length '${length}'`);
+		}
 
-	// TODO: handle try/catch reading - try decode string, if not try calling decode recursively, if not, just return the bytes
+		bytes.push(nextByte);
+	}
+
+	// TODO: maybe make copy of iterator and run recursively to parse nested items?
+
+	try {
+		return String.fromCharCode(...bytes); //Or maybe try TextDecoder ?
+	} catch (error) {
+		console.warn(`Failed to decode length-delimited value as string, returning bytes instead, error: ${error}`);
+
+		return bytes;
+	}
 }
