@@ -1,5 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { decodeFromByteArray } from "./decode";
+import type {ParsedItem} from "./types";
+
+console.debug = () => {}; // Disable debug logs
 
 const path =
 	"C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
@@ -16,9 +19,26 @@ try {
 	const result = query.get();
 
 	if (result?.step_payload instanceof Uint8Array) {
+		// TODO: test decoding of the step payload with now implemented methods
 		const data = decodeFromByteArray(result.step_payload);
-		console.log(data);
+
+		const strings = getStrings(data);
+		console.log(strings);
 	}
 } finally {
 	db.close();
+}
+
+function getStrings(data: ParsedItem[]) {
+	const values: string[] = [];
+
+	for (const item of data) {
+		if (typeof item.value === "string") {
+			values.push(item.value);
+		} else if (Array.isArray(item.value)) {
+			values.push(...getStrings(item.value.filter(item => typeof item === "object")));
+		}
+	}
+
+	return values;
 }

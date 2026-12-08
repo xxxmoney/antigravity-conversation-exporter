@@ -191,6 +191,7 @@ export function readLengthDelimited(
 		);
 	}
 
+	// TODO: maybe decode text before the decode above?
 	try {
 		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
 	} catch (error) {
