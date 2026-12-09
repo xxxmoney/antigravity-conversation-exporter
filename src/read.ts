@@ -200,12 +200,12 @@ export function readLengthDelimited(
 
 		bytes.push(nextByte);
 	}
-
+	
 	try {
-		return decode(new IndexedArrayIterator(bytes.values(), iterator.index - length)); // Try decoding nested items (nested protobuf(s))
+		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
 	} catch (error) {
 		const outerError = new ByteError(
-			`Failed to parse nested items in length-delimited value from`,
+			`Failed to decode length-delimited value as string`,
 			iterator.index,
 			byte,
 			length
@@ -213,12 +213,11 @@ export function readLengthDelimited(
 		console.debug(`${outerError.toString()}: ${isError(error) ? error.toString() : error}`);
 	}
 
-	// TODO: maybe decode text before the decode above?
 	try {
-		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
+		return decode(new IndexedArrayIterator(bytes.values(), iterator.index - length)); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
 		const outerError = new ByteError(
-			`Failed to decode length-delimited value as string`,
+			`Failed to parse nested items in length-delimited value from`,
 			iterator.index,
 			byte,
 			length
