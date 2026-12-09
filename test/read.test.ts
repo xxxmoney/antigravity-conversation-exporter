@@ -6,6 +6,7 @@ import {
 	readVarInt,
 } from "../src/read";
 import {type ParsedItem, WireType} from "../src/types";
+import {IndexedArrayIterator} from "../src/iterator";
 
 describe("readVarInt", () => {
 	test.for([
@@ -264,7 +265,7 @@ describe("readLengthDelimited", () => {
 		({ bytes, length, expected }) => {
 			const iterator = bytes.values();
 			const firstByte = iterator.next().value!;
-			const result = readLengthDelimited(iterator, firstByte, length);
+			const result = readLengthDelimited(new IndexedArrayIterator(iterator), firstByte, length);
 
 			expect(result).toStrictEqual(expected);
 		},
