@@ -42,12 +42,13 @@ export function read(iterator: IndexedArrayIterator<Byte>, byte: Byte): ParsedIt
 			return [{ type, value }];
 		}
 		default: {
-			throw new ByteError(
+			const error = new ByteError(
 				`Unknown wire type: '${type.wireType}'`,
 				iterator.index,
 				byte,
 				type.length
 			);
+			console.debug(error.toString());
 		}
 	}
 }

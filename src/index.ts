@@ -3,7 +3,18 @@ import { decodeFromByteArray } from "./decode";
 import type {ParsedItem} from "./types";
 import { writeFileSync } from "node:fs"
 
+declare global {
+	interface BigInt {
+		toJSON: () => string;
+	}
+}
+
 //console.debug = () => {}; // Disable debug logs
+
+// BigInt serialization
+BigInt.prototype.toJSON = function () {
+	return this.toString();
+}
 
 const path =
 	"C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
