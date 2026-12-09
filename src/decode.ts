@@ -1,5 +1,6 @@
 import { read } from "./read";
 import type { Byte, ParsedItem } from "./types";
+import {IndexedArrayIterator} from "./iterator";
 
 /**
  * Decode all bytes
@@ -9,7 +10,7 @@ import type { Byte, ParsedItem } from "./types";
 export function decodeFromByteArray(byteArray: Uint8Array): ParsedItem[] {
 	const iterator = byteArray[Symbol.iterator]();
 
-	return decode(iterator);
+	return decode(new IndexedArrayIterator(iterator));
 }
 
 /**
@@ -17,7 +18,7 @@ export function decodeFromByteArray(byteArray: Uint8Array): ParsedItem[] {
  *
  * @param iterator Protobuf bytes iterator
  */
-export function decode(iterator: ArrayIterator<Byte>): ParsedItem[] {
+export function decode(iterator: IndexedArrayIterator<Byte>): ParsedItem[] {
 	const parsedItems: ParsedItem[] = [];
 
 	let items: ParsedItem[] | undefined;
@@ -34,7 +35,7 @@ export function decode(iterator: ArrayIterator<Byte>): ParsedItem[] {
  * @param iterator Protobuf bytes iterator
  */
 export function decodeItem(
-	iterator: ArrayIterator<Byte>,
+	iterator: IndexedArrayIterator<Byte>,
 ): ParsedItem[] | undefined {
 	const current = iterator.next();
 	if (current.done) {
