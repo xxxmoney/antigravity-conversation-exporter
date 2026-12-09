@@ -1,12 +1,15 @@
 import { decode } from "./decode";
+import { ByteError, isError } from "./error";
+import { IndexedArrayIterator } from "./iterator";
 import { getType } from "./type";
 import { type Byte, type ParsedItem, WireType } from "./types";
-import {IndexedArrayIterator} from "./iterator";
-import {ByteError, isError} from "./error";
 
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
 
-export function read(iterator: IndexedArrayIterator<Byte>, byte: Byte): ParsedItem[] {
+export function read(
+	iterator: IndexedArrayIterator<Byte>,
+	byte: Byte,
+): ParsedItem[] {
 	const type = getType(iterator, byte);
 
 	if (type.length !== undefined && type.length === 0) {
@@ -19,7 +22,7 @@ export function read(iterator: IndexedArrayIterator<Byte>, byte: Byte): ParsedIt
 			`Unexpected end of data for type: '${JSON.stringify(type)}'`,
 			iterator.index,
 			byte,
-			type.length
+			type.length,
 		);
 	}
 
@@ -50,7 +53,7 @@ export function read(iterator: IndexedArrayIterator<Byte>, byte: Byte): ParsedIt
 				`Unknown wire type: '${type.wireType}'`,
 				iterator.index,
 				byte,
-				type.length
+				type.length,
 			);
 		}
 	}
@@ -62,7 +65,10 @@ export function read(iterator: IndexedArrayIterator<Byte>, byte: Byte): ParsedIt
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readVarInt(iterator: IndexedArrayIterator<Byte>, byte: Byte): number {
+export function readVarInt(
+	iterator: IndexedArrayIterator<Byte>,
+	byte: Byte,
+): number {
 	const base = 128; // Base 128 - each byte is base of 128 (1, 128, 16384, 2097152, ...)
 
 	let result: number = 0;
@@ -100,7 +106,10 @@ export function readVarInt(iterator: IndexedArrayIterator<Byte>, byte: Byte): nu
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readBit32(iterator: IndexedArrayIterator<Byte>, byte: Byte): number {
+export function readBit32(
+	iterator: IndexedArrayIterator<Byte>,
+	byte: Byte,
+): number {
 	// We have defined 4 bytes for the number
 	// So we use similar logic as in readVarInt
 	// - Except there is no need for bit to determine if there is next - as there are strictly 4
@@ -118,7 +127,7 @@ export function readBit32(iterator: IndexedArrayIterator<Byte>, byte: Byte): num
 			throw new ByteError(
 				`Unexpected end of data while reading 32-bit number`,
 				iterator.index,
-				byte
+				byte,
 			);
 		}
 
@@ -145,7 +154,10 @@ export function readBit32(iterator: IndexedArrayIterator<Byte>, byte: Byte): num
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function readBit64(iterator: IndexedArrayIterator<Byte>, byte: Byte): bigint {
+export function readBit64(
+	iterator: IndexedArrayIterator<Byte>,
+	byte: Byte,
+): bigint {
 	// Works basically the same as readBit32 - except we take 8 bytes and use bigint chad
 
 	const base = 256n; // Base 256 - each byte is base of 256 (1, 256, 65536, 16777216)
@@ -158,7 +170,7 @@ export function readBit64(iterator: IndexedArrayIterator<Byte>, byte: Byte): big
 			throw new ByteError(
 				`Unexpected end of data while reading 64-bit number`,
 				iterator.index,
-				byte
+				byte,
 			);
 		}
 
@@ -197,7 +209,7 @@ export function readLengthDelimited(
 				`Unexpected end of data while reading length-delimited value from`,
 				iterator.index,
 				byte,
-				length
+				length,
 			);
 		}
 
@@ -205,17 +217,21 @@ export function readLengthDelimited(
 	}
 
 	try {
-		return decode(new IndexedArrayIterator(bytes.values(), iterator.index - length)); // Try decoding nested items (nested protobuf(s))
+		return decode(
+			new IndexedArrayIterator(bytes.values(), iterator.index - length),
+		); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
 		const outerError = new ByteError(
 			`Failed to parse nested items in length-delimited value from`,
 			iterator.index,
 			byte,
-			length
+			length,
 		);
-		console.debug(`${outerError.toString()}: ${isError(error) ? error.toString() : error}`);
+		console.debug(
+			`${outerError.toString()}: ${isError(error) ? error.toString() : error}`,
+		);
 	}
-	
+
 	try {
 		return textDecoder.decode(new Uint8Array(bytes)); // Try decoding as string
 	} catch (error) {
@@ -223,9 +239,11 @@ export function readLengthDelimited(
 			`Failed to decode length-delimited value as string`,
 			iterator.index,
 			byte,
-			length
+			length,
 		);
-		console.debug(`${outerError.toString()}: ${isError(error) ? error.toString() : error}`);
+		console.debug(
+			`${outerError.toString()}: ${isError(error) ? error.toString() : error}`,
+		);
 
 		return bytes; // If all fails returns just the bytes
 	}

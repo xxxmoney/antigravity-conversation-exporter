@@ -1,7 +1,7 @@
+import { ByteError } from "./error";
+import type { IndexedArrayIterator } from "./iterator";
 import { readVarInt } from "./read";
 import { type Type, WireType } from "./types";
-import type {IndexedArrayIterator} from "./iterator";
-import {ByteError} from "./error";
 
 /**
  * Get type of current item to decode
@@ -9,7 +9,10 @@ import {ByteError} from "./error";
  * @param iterator Protobuf bytes iterator
  * @param byte Current byte
  */
-export function getType(iterator: IndexedArrayIterator<number>, byte: number): Type {
+export function getType(
+	iterator: IndexedArrayIterator<number>,
+	byte: number,
+): Type {
 	const value = readVarInt(iterator, byte); // Can be VarInt itself
 	const wireType: WireType = value & 0b111; // Get 3 bits from right - other will be set to 0 (anything other than right 3 bits will be [bit] & 0 - which is 0
 
@@ -22,7 +25,7 @@ export function getType(iterator: IndexedArrayIterator<number>, byte: number): T
 		throw new ByteError(
 			`Failed to read length of length-delimited`,
 			iterator.index,
-			byte
+			byte,
 		);
 	}
 

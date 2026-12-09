@@ -1,6 +1,6 @@
+import { IndexedArrayIterator } from "./iterator";
 import { read } from "./read";
 import type { Byte, ParsedItem } from "./types";
-import {IndexedArrayIterator} from "./iterator";
 
 /**
  * Decode all bytes

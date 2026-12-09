@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
+import { IndexedArrayIterator } from "../src/iterator";
 import {
 	readBit32,
 	readBit64,
 	readLengthDelimited,
 	readVarInt,
 } from "../src/read";
-import {type ParsedItem, WireType} from "../src/types";
-import {IndexedArrayIterator} from "../src/iterator";
+import { type ParsedItem, WireType } from "../src/types";
 
 describe("readVarInt", () => {
 	test.for([
@@ -258,14 +258,27 @@ describe("readLengthDelimited", () => {
 		{
 			bytes: [0b00001_010, 0b0_0000010, 0b0110_1111, 0b0110_1011],
 			length: 4,
-			expected: [{ value: "ok", type: { fieldNumber: 1, wireType: WireType.LengthDelimited, length: 2 } }] as ParsedItem[],
+			expected: [
+				{
+					value: "ok",
+					type: {
+						fieldNumber: 1,
+						wireType: WireType.LengthDelimited,
+						length: 2,
+					},
+				},
+			] as ParsedItem[],
 		},
 	])(
 		"readVarInt should read varint number from bytes as $expected",
 		({ bytes, length, expected }) => {
 			const iterator = bytes.values();
 			const firstByte = iterator.next().value!;
-			const result = readLengthDelimited(new IndexedArrayIterator(iterator), firstByte, length);
+			const result = readLengthDelimited(
+				new IndexedArrayIterator(iterator),
+				firstByte,
+				length,
+			);
 
 			expect(result).toStrictEqual(expected);
 		},

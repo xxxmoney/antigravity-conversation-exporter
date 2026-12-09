@@ -1,7 +1,7 @@
+import { writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { decodeFromByteArray } from "./decode";
-import type {ParsedItem} from "./types";
-import { writeFileSync } from "node:fs"
+import type { ParsedItem } from "./types";
 
 declare global {
 	interface BigInt {
@@ -11,7 +11,7 @@ declare global {
 // BigInt serialization
 BigInt.prototype.toJSON = function () {
 	return this.toString();
-}
+};
 
 console.debug = () => {}; // Disable debug logs
 
@@ -48,7 +48,9 @@ function getStrings(data: ParsedItem[]) {
 		if (typeof item.value === "string") {
 			values.push(item.value);
 		} else if (Array.isArray(item.value)) {
-			values.push(...getStrings(item.value.filter(item => typeof item === "object")));
+			values.push(
+				...getStrings(item.value.filter((item) => typeof item === "object")),
+			);
 		}
 	}
 
@@ -59,20 +61,28 @@ function getConversationText(data: ParsedItem[]): string {
 	const rootFieldNumber: number = 19;
 	const conversationTextFieldNumber: number = 2;
 
-	const rootObject = data.find(item => item.type.fieldNumber === rootFieldNumber);
+	const rootObject = data.find(
+		(item) => item.type.fieldNumber === rootFieldNumber,
+	);
 	if (rootObject === undefined) {
-		throw new Error(`Root object with field number '${rootFieldNumber}' not found`);
+		throw new Error(
+			`Root object with field number '${rootFieldNumber}' not found`,
+		);
 	}
-
 	if (!Array.isArray(rootObject.value)) {
 		throw new Error(`Root object value is not an array`);
 	}
 
-	const conversationText = rootObject.value
-		.find(item => typeof item === "object" && item.type.fieldNumber === conversationTextFieldNumber);
+	const conversationText = rootObject.value.find(
+		(item) =>
+			typeof item === "object" &&
+			item.type.fieldNumber === conversationTextFieldNumber,
+	);
 
 	if (conversationText === undefined) {
-		throw new Error(`Conversation text with field number '${conversationTextFieldNumber}' not found`);
+		throw new Error(
+			`Conversation text with field number '${conversationTextFieldNumber}' not found`,
+		);
 	}
 	if (typeof conversationText !== "object") {
 		throw new Error(`Conversation text is not an object`);
@@ -83,4 +93,3 @@ function getConversationText(data: ParsedItem[]): string {
 
 	return conversationText.value as string;
 }
-
