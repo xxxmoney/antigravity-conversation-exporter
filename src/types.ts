@@ -65,3 +65,10 @@ export enum StepType {
 	User = 14,
 	LLM = 15,
 }
+
+export interface ConversationExport {
+	conversationId: string;
+	conversationName: string;
+	conversationTexts: string[];
+}
+
