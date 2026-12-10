@@ -25,7 +25,7 @@ for (const fileName of dbFileNames) {
 	console.log(`Processing conversation file: '${fileName}'...`);
 	const exportValid = exportConversation(fileName);
 	if (exportValid) {
-		console.log(`Exported conversation file: '${fileName}'`);
+		console.log(`Exported conversation name: '${exportValid.conversationName}' id: '${exportValid.conversationId}' file: '${fileName}'`);
 	} else {
 		console.warn(`Failed to export conversation file: '${fileName}'`);
 	}

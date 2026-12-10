@@ -4,18 +4,18 @@ import path from "node:path";
 import {ConversationsFolder, ConversationSummariesDbFile} from "./constants";
 import { writeFileSync} from "node:fs";
 import {getConversationDbItems, getConversationSummaryDbItems} from "./db";
-import type {ConversationDbItem} from "./types";
+import type {ConversationDbItem, ConversationExport} from "./types";
 import {getConversationTextFromByteArray} from "./data";
 
 const conversationSummaryItems = getConversationSummaryDbItems(
     ConversationSummariesDbFile
 );
 
-export function exportConversation(fileName: string) : boolean {
+export function exportConversation(fileName: string) : ConversationExport | undefined {
     const id = path.parse(fileName).name; // File name should be id of conversation
     if (!isValidUUID(id)) {
         console.debug(`Skipping not uuid id '${id}'`);
-        return false;
+        return undefined;
     }
 
     const filePath = path.join(ConversationsFolder, fileName);
@@ -33,22 +33,22 @@ export function exportConversation(fileName: string) : boolean {
         const name =
             summary?.title ?? summary?.preview ?? "EMPTY";
 
-        const exportData = {
+        const exportData: ConversationExport = {
             conversationId: id,
             conversationName: name,
             conversationTexts: texts,
         };
-        const exportFilePath = path.join("data/", `${id}.json`);
+        const exportFilePath = path.join("data/", `${name}.json`);
         const exportJson = JSON.stringify(exportData, null, 2);
         writeFileSync(exportFilePath, exportJson);
+
+        return exportData;
     } catch (error) {
-        console.error(
+        console.debug(
             `Error processing conversation id: '${id}'`,
             error,
         );
 
-        return false
+        return undefined
     }
-
-    return true;
 }
