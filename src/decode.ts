@@ -30,9 +30,10 @@ export function decode(iterator: IndexedArrayIterator<Byte>): ParsedItem[] {
 }
 
 /**
- * Decode a single item (can be number, string, or nested items)
+ * Decode item
  *
  * @param iterator Protobuf bytes iterator
+ * @returns Parsed items or undefined if no items
  */
 export function decodeItem(
 	iterator: IndexedArrayIterator<Byte>,

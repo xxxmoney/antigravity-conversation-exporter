@@ -4,7 +4,7 @@ export class IndexedArrayIterator<T> {
 
 	constructor(iterator: ArrayIterator<T>, index: number = 0) {
 		this.iterator = iterator;
-		this._index = index; // An option to specify offset - basically to use another iterator to set this one absolute index
+		this._index = index; // An option to specify offset - basically to use another iterator to set this one as absolute indexed
 	}
 
 	next(): IteratorResult<T> {
