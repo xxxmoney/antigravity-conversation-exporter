@@ -20,7 +20,7 @@ export function getConversationTexts(): string[] {
             const data = decodeFromByteArray(result.step_payload);
 
             const text = getConversationText(data);
-            console.log(`Conversation text: '${text}'`);
+            console.debug(`Conversation text: '${text}'`);
 
             return [text];
 
