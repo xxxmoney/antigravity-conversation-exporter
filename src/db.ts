@@ -17,7 +17,7 @@ export function getDbItems(dbPath: string): DbItem[] {
 		);
 
 		const rows = query.all(StepType.User, StepType.LLM);
-		if (rows === undefined) {
+		if (rows === undefined || rows.length === 0) {
 			throw new Error("No records found in the database");
 		}
 		console.debug(`Got '${rows.length}' rows from db`);
