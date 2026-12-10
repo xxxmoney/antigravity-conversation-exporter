@@ -5,7 +5,7 @@ import {ConversationsFolder, ConversationSummariesDbFile} from "./constants";
 import { writeFileSync} from "node:fs";
 import {getConversationDbItems, getConversationSummaryDbItems} from "./db";
 import type {ConversationDbItem, ConversationExport} from "./types";
-import {getConversationTextFromByteArray} from "./data";
+import {getConversationTextFromByteArray} from "./conversation";
 
 const conversationSummaryItems = getConversationSummaryDbItems(
     ConversationSummariesDbFile
