@@ -15,7 +15,7 @@ BigInt.prototype.toJSON = function () {
 console.debug = () => {}; // Disable debug logs
 
 const dbPath =
-	"C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
+	`C:/Users/${process.env.USERNAME}/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db`;
 const items: DbItem[] = getDbItems(dbPath);
 const conversationsTexts: string[] = items.map((item) =>
 	getConversationTextFromByteArray(item.stepPayload, item.stepType),
