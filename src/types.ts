@@ -41,7 +41,7 @@ export enum WireType {
 export interface DbItem {
 	id: number;
 	stepPayload: Uint8Array;
-    stepType: StepType;
+	stepType: StepType;
 }
 
 export interface ParsedItem {
@@ -56,5 +56,5 @@ export type Byte = number;
 
 export enum StepType {
 	User = 14,
-	LLM = 15
-};
+	LLM = 15,
+}

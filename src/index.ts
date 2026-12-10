@@ -1,6 +1,6 @@
-import {getDbItems} from "./db";
-import {getConversationTextFromByteArray} from "./data";
-import type {DbItem} from "./types";
+import { getConversationTextFromByteArray } from "./data";
+import { getDbItems } from "./db";
+import type { DbItem } from "./types";
 
 declare global {
 	interface BigInt {
@@ -14,9 +14,11 @@ BigInt.prototype.toJSON = function () {
 
 console.debug = () => {}; // Disable debug logs
 
-const dbPath = "C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
+const dbPath =
+	"C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
 const items: DbItem[] = getDbItems(dbPath);
-const conversationsTexts: string[] = items
-	.map(item => getConversationTextFromByteArray(item.stepPayload, item.stepType));
+const conversationsTexts: string[] = items.map((item) =>
+	getConversationTextFromByteArray(item.stepPayload, item.stepType),
+);
 
 console.log(conversationsTexts);
