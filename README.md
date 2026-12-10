@@ -48,3 +48,6 @@
         - `Protobuf` format
         - Should contain the actual content
         - Can be decoded and inspected from HEX: [Decoder](https://protobuf-decoder.netlify.app)
+          - Also useful links to understand more:
+            - [Protobuf Encoding](https://protobuf.dev/programming-guides/encoding/)
+            - [How Protobuf Works](https://victoriametrics.com/blog/go-protobuf/)

@@ -1,5 +1,5 @@
 import {DatabaseSync} from "node:sqlite";
-import type {DbItem} from "./types";
+import {type DbItem, StepType} from "./types";
 
 /**
  * Parse items from Antigravity conversation .db file
@@ -13,10 +13,10 @@ export function getDbItems(dbPath: string): DbItem[] {
 
     try {
         const query = db.prepare(
-            "select idx as id, step_payload as stepPayload, step_type as stepType from steps where step_type = 14 or step_type = 15 order by idx asc",
+            "select idx as id, step_payload as stepPayload, step_type as stepType from steps where step_type = ? or step_type = ? order by idx asc",
         );
 
-        const rows = query.all();
+        const rows = query.all(StepType.User, StepType.LLM);
         if (rows === undefined) {
             throw new Error("No records found in the database");
         }
