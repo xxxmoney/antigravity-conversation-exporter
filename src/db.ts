@@ -1,5 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
-import { type DbItem, StepType } from "./types";
+import {
+	type ConversationDbItem,
+	type ConversationSummaryDbItem,
+	StepType,
+} from "./types";
 
 /**
  * Parse items from Antigravity conversation .db file
@@ -8,7 +12,7 @@ import { type DbItem, StepType } from "./types";
  * @returns Array of DbItem
  * @throws Error if the database cannot be opened or if no records are found
  */
-export function getDbItems(dbPath: string): DbItem[] {
+export function getConversationDbItems(dbPath: string): ConversationDbItem[] {
 	const db = new DatabaseSync(dbPath, { readOnly: true });
 
 	try {
@@ -22,7 +26,7 @@ export function getDbItems(dbPath: string): DbItem[] {
 		}
 		console.debug(`Got '${rows.length}' rows from db`);
 
-		const items: DbItem[] = [];
+		const items: ConversationDbItem[] = [];
 
 		for (const row of rows) {
 			if (
@@ -40,6 +44,51 @@ export function getDbItems(dbPath: string): DbItem[] {
 				id: Number(row.id),
 				stepPayload: row.stepPayload as Uint8Array,
 				stepType: Number(row.stepType),
+			});
+		}
+
+		return items;
+	} finally {
+		db.close();
+	}
+}
+
+export function getConversationSummaryDbItems(
+	dbPath: string,
+): ConversationSummaryDbItem[] {
+	const db = new DatabaseSync(dbPath, { readOnly: true });
+
+	try {
+		const query = db.prepare(
+			"select conversation_id as conversationId, title, preview, killed from conversation_summaries where killed = 0",
+		);
+
+		const rows = query.all();
+		if (rows === undefined || rows.length === 0) {
+			throw new Error("No records found in the database");
+		}
+		console.debug(`Got '${rows.length}' rows from db`);
+
+		const items: ConversationSummaryDbItem[] = [];
+
+		for (const row of rows) {
+			if (
+				row.conversationId === undefined ||
+				row.title === undefined ||
+				row.preview === undefined ||
+				row.killed === undefined
+			) {
+				console.warn(
+					`Skipping row with missing fields: '${JSON.stringify(row)}'`,
+				);
+				continue;
+			}
+
+			items.push({
+				conversationId: String(row.conversationId),
+				title: String(row.title),
+				preview: String(row.preview),
+				killed: Boolean(row.killed),
 			});
 		}
 

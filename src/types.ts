@@ -38,10 +38,17 @@ export enum WireType {
 	Bit32 = 5,
 }
 
-export interface DbItem {
+export interface ConversationDbItem {
 	id: number;
 	stepPayload: Uint8Array;
 	stepType: StepType;
+}
+
+export interface ConversationSummaryDbItem {
+	conversationId: string;
+	title: string;
+	preview: string;
+	killed: boolean;
 }
 
 export interface ParsedItem {
