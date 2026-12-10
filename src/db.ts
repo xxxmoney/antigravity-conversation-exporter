@@ -13,7 +13,7 @@ export function getDbItems(dbPath: string): DbItem[] {
 
 	try {
 		const query = db.prepare(
-			"select idx as id, step_payload as stepPayload, step_type as stepType from steps where step_type = ? or step_type = ? order by idx asc",
+			"select idx as id, step_payload as stepPayload, step_type as stepType from steps where stepType = ? or stepType = ? order by idx asc",
 		);
 
 		const rows = query.all(StepType.User, StepType.LLM);
