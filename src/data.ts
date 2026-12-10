@@ -1,10 +1,21 @@
-import type {ParsedItem} from "./types";
+import {type ParsedItem, StepType} from "./types";
+import {decodeFromByteArray} from "./decode";
 
-export function getConversationText(data: ParsedItem[]): string {
-    const rootFieldNumber: number = 19;
-    const conversationTextFieldNumber: number = 2;
+export function getConversationTextFromByteArray(byteArray: Uint8Array, stepType: StepType): string {
+    const data: ParsedItem[] = decodeFromByteArray(byteArray);
 
-    const rootObject = data.find(
+    switch (stepType) {
+        case StepType.User:
+            return getConversationText(data, 19, 2);
+        case StepType.LLM:
+            return getConversationText(data, 20, 1);
+        default:
+            throw new Error(`Unsupported step type: '${stepType}'`);
+    }
+}
+
+export function getConversationText(data: ParsedItem[], rootFieldNumber: number, conversationTextFieldNumber: number): string {
+    const rootObject: ParsedItem | undefined = data.find(
         (item) => item.type.fieldNumber === rootFieldNumber,
     );
     if (rootObject === undefined) {
@@ -34,6 +45,6 @@ export function getConversationText(data: ParsedItem[]): string {
         throw new Error(`Conversation text value is not a string`);
     }
 
-    return conversationText.value as string;
+    return conversationText.value;
 }
 

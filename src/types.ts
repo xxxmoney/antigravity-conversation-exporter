@@ -38,6 +38,12 @@ export enum WireType {
 	Bit32 = 5,
 }
 
+export interface DbItem {
+	id: number;
+	stepPayload: Uint8Array;
+    stepType: StepType;
+}
+
 export interface ParsedItem {
 	type: Type;
 	value: number | bigint | string | ParsedItem[] | Byte[];
@@ -47,3 +53,8 @@ export interface ParsedItem {
  * Same as number, just used for clarity - in methods that work with numbers as bytes
  */
 export type Byte = number;
+
+export enum StepType {
+	User = 14,
+	LLM = 15
+};

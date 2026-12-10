@@ -1,4 +1,6 @@
-import {getConversationTexts} from "./db";
+import {getDbItems} from "./db";
+import {getConversationTextFromByteArray} from "./data";
+import type {DbItem} from "./types";
 
 declare global {
 	interface BigInt {
@@ -12,5 +14,8 @@ BigInt.prototype.toJSON = function () {
 
 console.debug = () => {}; // Disable debug logs
 
-const texts = getConversationTexts();
-console.log(texts);
+const items: DbItem[] = getDbItems();
+const conversationsTexts: string[] = items
+	.map(item => getConversationTextFromByteArray(item.stepPayload, item.stepType));
+
+console.log(conversationsTexts);
