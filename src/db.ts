@@ -1,12 +1,15 @@
 import {DatabaseSync} from "node:sqlite";
 import type {DbItem} from "./types";
 
-export function getDbItems(): DbItem[] {
-    // TODO: path only to folder, not specific file - use username variable
-    const path =
-        "C:/Users/xxxmo/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db";
-
-    const db = new DatabaseSync(path, { readOnly: true });
+/**
+ * Parse items from Antigravity conversation .db file
+ *
+ * @param dbPath Path to the .db file
+ * @returns Array of DbItem
+ * @throws Error if the database cannot be opened or if no records are found
+ */
+export function getDbItems(dbPath: string): DbItem[] {
+    const db = new DatabaseSync(dbPath, { readOnly: true });
 
     try {
         const query = db.prepare(

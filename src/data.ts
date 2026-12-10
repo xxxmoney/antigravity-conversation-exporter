@@ -1,6 +1,13 @@
 import {type ParsedItem, StepType} from "./types";
 import {decodeFromByteArray} from "./decode";
 
+/**
+ * Get conversation text from a byte array based on the step type
+ *
+ * @param byteArray Byte array (step payload) from conversation database .db file
+ * @param stepType Step type - whether User or LLM
+ * @returns The conversation text
+ */
 export function getConversationTextFromByteArray(byteArray: Uint8Array, stepType: StepType): string {
     const data: ParsedItem[] = decodeFromByteArray(byteArray);
 
