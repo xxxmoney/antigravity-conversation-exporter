@@ -218,7 +218,7 @@ export function readLengthDelimited(
 
 	try {
 		return decode(
-			new IndexedArrayIterator(bytes.values(), iterator.index - length),
+			new IndexedArrayIterator(bytes.values(), iterator.index - length), // (index - length) to get start index
 		); // Try decoding nested items (nested protobuf(s))
 	} catch (error) {
 		const outerError = new ByteError(
