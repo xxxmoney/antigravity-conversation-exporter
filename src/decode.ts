@@ -22,7 +22,7 @@ export function decode(iterator: IndexedArrayIterator<Byte>): ParsedItem[] {
 	const parsedItems: ParsedItem[] = [];
 
 	let items: ParsedItem[] | undefined;
-	while ((items = decodeItem(iterator))) {
+	while ((items = decodeItem(iterator)) !== undefined) {
 		parsedItems.push(...items);
 	}
 
