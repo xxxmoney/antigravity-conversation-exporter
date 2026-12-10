@@ -10,7 +10,7 @@
 		"skipLibCheck": true,
 		"allowImportingTsExtensions": false,
 		"noEmit": true,
-
+		"types": ["node"],
 		"sourceMap": true,
 		"declaration": true,
 		"declarationMap": true,
