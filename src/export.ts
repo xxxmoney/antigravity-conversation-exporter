@@ -9,9 +9,7 @@ import {
 import { getConversationTextFromParsedItems } from "./conversation";
 import { getConversationDbItems, getConversationSummaryDbItems } from "./db";
 import { decodeFromByteArray } from "./decode";
-import type {
-	ConversationExport,
-} from "./types";
+import type { ConversationExport } from "./types";
 
 const conversationSummaryItems = getConversationSummaryDbItems(
 	ConversationSummariesDbFile,
