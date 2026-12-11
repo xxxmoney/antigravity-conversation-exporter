@@ -43,8 +43,9 @@ export function exportConversation(
 		parsedItems: decodeFromByteArray(item.stepPayload),
 	}));
 
-	const rawDataFilePath = path.join(DataFolder, `${fullName}_data.json`);
-	writeFileSync(rawDataFilePath, JSON.stringify(items, null, 2));
+	// Uncomment if need to save data for debug
+	// const rawDataFilePath = path.join(DataFolder, `${fullName}_data.json`);
+	// writeFileSync(rawDataFilePath, JSON.stringify(items, null, 2));
 
 	const texts: string[] = items
 		.map((item) =>

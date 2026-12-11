@@ -9,12 +9,13 @@
 - Get node.js (https://nodejs.org/en/download/)
 - Install dependencies:
   - `npm install`
-- Run the script:
-  - `npm run start`
 
 ## Usage
-
-- TODO
+- Run the script:
+  - `npm run start`
+- Conversation data are now in `/data` folder
+  - Each file has conversation name and it in the name
+  - Content is JSON format with conversation array
 
 ## Notes on conversation format
 
