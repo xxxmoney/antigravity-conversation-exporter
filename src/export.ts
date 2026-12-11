@@ -2,9 +2,9 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { validate as isValidUUID } from "uuid";
 import { ConversationSummariesDbFile, ConversationsFolder } from "./constants";
-import { getConversationTextFromByteArray } from "./conversation";
+import { getConversationStepFromByteArray } from "./conversation";
 import { getConversationDbItems, getConversationSummaryDbItems } from "./db";
-import type { ConversationDbItem, ConversationExport } from "./types";
+import type {ConversationDbItem, ConversationExport, ConversationStep} from "./types";
 
 const conversationSummaryItems = getConversationSummaryDbItems(
 	ConversationSummariesDbFile,
@@ -23,23 +23,28 @@ export function exportConversation(
 
 	try {
 		const items: ConversationDbItem[] = getConversationDbItems(filePath);
-		const texts: string[] = items.map((item) =>
-			getConversationTextFromByteArray(item.stepPayload, item.stepType),
+		const steps: ConversationStep[] = items.map((item) =>
+			getConversationStepFromByteArray(item.stepPayload, item.stepType),
 		);
 
 		const summary = conversationSummaryItems.find(
 			(summary) => summary.conversationId === id,
 		);
 		const name = summary?.title ?? summary?.preview ?? "EMPTY";
+		const fullName = `${name}_${id}`;
 
 		const exportData: ConversationExport = {
 			conversationId: id,
 			conversationName: name,
-			conversationTexts: texts,
+			conversationTexts: steps.map(step => step.text),
 		};
-		const exportFilePath = path.join("data/", `${name}.json`);
+		const exportFilePath = path.join("data/", `${fullName}_conversation.json`);
+
 		const exportJson = JSON.stringify(exportData, null, 2);
 		writeFileSync(exportFilePath, exportJson);
+
+		const rawDataFilePath = path.join("data/", `${fullName}_data.json`);
+		writeFileSync(rawDataFilePath, JSON.stringify(steps, null, 2));
 
 		return exportData;
 	} catch (error) {

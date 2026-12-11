@@ -1,30 +1,30 @@
 import { decodeFromByteArray } from "./decode";
-import { type ParsedItem, StepType } from "./types";
+import {type ConversationStep, type ParsedItem, StepType} from "./types";
 
 /**
  * Get conversation text from a byte array based on the step type
  *
  * @param byteArray Byte array (step payload) from conversation database .db file
  * @param stepType Step type - whether User or LLM
- * @returns The conversation text
+ * @returns The conversation step
  */
-export function getConversationTextFromByteArray(
+export function getConversationStepFromByteArray(
 	byteArray: Uint8Array,
 	stepType: StepType,
-): string {
+): ConversationStep {
 	const data: ParsedItem[] = decodeFromByteArray(byteArray);
 
 	switch (stepType) {
 		case StepType.User:
-			return getConversationText(data, 19, 2);
+			return { text: getConversationText(data, 19, 2), data };
 		case StepType.LLM:
-			return getConversationText(data, 20, 1);
+			return { text: getConversationText(data, 20, 1), data };
 		default:
 			throw new Error(`Unsupported step type: '${stepType}'`);
 	}
 }
 
-export function getConversationText(
+function getConversationText(
 	data: ParsedItem[],
 	rootFieldNumber: number,
 	conversationTextFieldNumber: number,
