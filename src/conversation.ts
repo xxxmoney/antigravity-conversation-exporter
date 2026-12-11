@@ -41,7 +41,7 @@ function getConversationText(
 	const conversationText = rootObject.value.find(
 		(item) =>
 			typeof item === "object" &&
-			conversationTextFieldNumber === item.type.fieldNumber,
+			item.type.fieldNumber === conversationTextFieldNumber,
 	);
 
 	if (conversationText === undefined) {
