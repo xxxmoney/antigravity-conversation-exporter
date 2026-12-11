@@ -20,7 +20,7 @@ describe("readVarInt", () => {
 		({ bytes, expected }) => {
 			const iterator = bytes.values();
 			const firstByte = iterator.next().value!;
-			const result = readVarInt(iterator, firstByte);
+			const result = readVarInt(new IndexedArrayIterator(iterator), firstByte);
 
 			expect(result).toBe(expected);
 		},
@@ -81,7 +81,7 @@ describe("readBit32", () => {
 		({ bytes, expected }) => {
 			const iterator = bytes.values();
 			const firstByte = iterator.next().value!;
-			const result = readBit32(iterator, firstByte);
+			const result = readBit32(new IndexedArrayIterator(iterator), firstByte);
 
 			expect(result).toBe(expected);
 		},
@@ -233,7 +233,7 @@ describe("readBit64", () => {
 		({ bytes, expected }) => {
 			const iterator = bytes.values();
 			const firstByte = iterator.next().value!;
-			const result = readBit64(iterator, firstByte);
+			const result = readBit64(new IndexedArrayIterator(iterator), firstByte);
 
 			expect(result).toBe(expected);
 		},

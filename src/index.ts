@@ -1,6 +1,6 @@
-import { getConversationTextFromByteArray } from "./data";
-import { getDbItems } from "./db";
-import type { DbItem } from "./types";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { ConversationsFolder, DataOutputFolder } from "./constants";
+import { exportConversation } from "./export";
 
 declare global {
 	interface BigInt {
@@ -14,11 +14,31 @@ BigInt.prototype.toJSON = function () {
 
 console.debug = () => {}; // Disable debug logs
 
-const dbPath =
-	`C:/Users/${process.env.USERNAME}/.gemini/antigravity/conversations/f80e1de4-90c7-41d1-922a-875ca0cb0e90.db`;
-const items: DbItem[] = getDbItems(dbPath);
-const conversationsTexts: string[] = items.map((item) =>
-	getConversationTextFromByteArray(item.stepPayload, item.stepType),
+console.log("Listing conversation files...");
+const dbFileNames = readdirSync(ConversationsFolder).filter((file) =>
+	file.endsWith(".db"),
+);
+console.log(
+	`Found '${dbFileNames.length}' conversation files in '${ConversationsFolder}'`,
 );
 
-console.log(conversationsTexts);
+if (existsSync(DataOutputFolder)) {
+	rmSync(DataOutputFolder, { recursive: true });
+}
+mkdirSync(DataOutputFolder, { recursive: true });
+
+for (const fileName of dbFileNames) {
+	console.log(`Processing conversation file: '${fileName}'...`);
+
+	try {
+		const exportedConversation = exportConversation(fileName);
+
+		if (exportedConversation) {
+			console.log(`Exported conversation file: '${fileName}'`);
+		} else {
+			console.log(`No conversation data exported for file: '${fileName}'`);
+		}
+	} catch (error) {
+		console.error(`Failed to export conversation file: '${fileName}'`, error);
+	}
+}

@@ -3,18 +3,23 @@
 - Simple script to let you export conversation from the Antigravity app
 
 ## Getting started
+
 - Clone the repository:
   - `git clone https://github.com/xxxmoney/antigravity-conversation-exporter`
 - Get node.js (https://nodejs.org/en/download/)
 - Install dependencies:
   - `npm install`
-- Run the script:
-  - `npm run start`
 
 ## Usage
-- TODO
+
+- Run the script:
+  - `npm run start`
+- Conversation data are now in `/data` folder
+  - Each file has conversation name and it in the name
+  - Content is JSON format with conversation array
 
 ## Notes on conversation format
+
 - Antigravity stores conversations in .db SQLite files
   - on Windows: `C:\Users\%username%\.gemini\antigravity\conversations`
 

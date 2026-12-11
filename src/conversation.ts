@@ -1,34 +1,31 @@
-import { decodeFromByteArray } from "./decode";
 import { type ParsedItem, StepType } from "./types";
 
 /**
- * Get conversation text from a byte array based on the step type
+ * Get conversation text from a data based on the step type
  *
- * @param byteArray Byte array (step payload) from conversation database .db file
+ * @param parsedItems parsed byte array (step payload) from conversation database .db file
  * @param stepType Step type - whether User or LLM
- * @returns The conversation text
+ * @returns The conversation step
  */
-export function getConversationTextFromByteArray(
-	byteArray: Uint8Array,
+export function getConversationTextFromParsedItems(
+	parsedItems: ParsedItem[],
 	stepType: StepType,
-): string {
-	const data: ParsedItem[] = decodeFromByteArray(byteArray);
-
+): string | undefined {
 	switch (stepType) {
 		case StepType.User:
-			return getConversationText(data, 19, 2);
+			return getConversationText(parsedItems, 19, 2);
 		case StepType.LLM:
-			return getConversationText(data, 20, 1);
+			return getConversationText(parsedItems, 20, 1);
 		default:
 			throw new Error(`Unsupported step type: '${stepType}'`);
 	}
 }
 
-export function getConversationText(
+function getConversationText(
 	data: ParsedItem[],
 	rootFieldNumber: number,
 	conversationTextFieldNumber: number,
-): string {
+): string | undefined {
 	const rootObject: ParsedItem | undefined = data.find(
 		(item) => item.type.fieldNumber === rootFieldNumber,
 	);
@@ -48,9 +45,10 @@ export function getConversationText(
 	);
 
 	if (conversationText === undefined) {
-		throw new Error(
-			`Conversation text with field number '${conversationTextFieldNumber}' not found`,
+		console.debug(
+			`Conversation text with field numbers '${conversationTextFieldNumber}' not found`,
 		);
+		return undefined;
 	}
 	if (typeof conversationText !== "object") {
 		throw new Error(`Conversation text is not an object`);
