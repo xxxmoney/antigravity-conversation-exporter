@@ -1,5 +1,5 @@
-import { readdirSync } from "node:fs";
-import { ConversationsFolder } from "./constants";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { ConversationsFolder, DataFolder } from "./constants";
 import { exportConversation } from "./export";
 
 declare global {
@@ -22,6 +22,11 @@ const dbFileNames = readdirSync(ConversationsFolder).filter((file) =>
 console.log(
 	`Found '${dbFileNames.length}' conversation files in '${ConversationsFolder}'`,
 );
+
+if (existsSync(DataFolder)) {
+	rmSync(DataFolder, { recursive: true });
+}
+mkdirSync(DataFolder, { recursive: true });
 
 for (const fileName of dbFileNames) {
 	console.log(`Processing conversation file: '${fileName}'...`);

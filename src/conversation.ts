@@ -41,11 +41,13 @@ function getConversationText(
 	const conversationText = rootObject.value.find(
 		(item) =>
 			typeof item === "object" &&
-			conversationTextFieldNumber === item.type.fieldNumber
+			conversationTextFieldNumber === item.type.fieldNumber,
 	);
 
 	if (conversationText === undefined) {
-		console.debug(`Conversation text with field numbers '${conversationTextFieldNumber}' not found`)
+		console.debug(
+			`Conversation text with field numbers '${conversationTextFieldNumber}' not found`,
+		);
 		return undefined;
 	}
 	if (typeof conversationText !== "object") {

@@ -1,16 +1,17 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { validate as isValidUUID } from "uuid";
-import {ConversationSummariesDbFile, ConversationsFolder, DataFolder} from "./constants";
+import {
+	ConversationSummariesDbFile,
+	ConversationsFolder,
+	DataFolder,
+} from "./constants";
 import { getConversationTextFromParsedItems } from "./conversation";
 import { getConversationDbItems, getConversationSummaryDbItems } from "./db";
 import { decodeFromByteArray } from "./decode";
 import type {
-	ConversationDbItem,
 	ConversationExport,
-	ParsedItem,
 } from "./types";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
 
 const conversationSummaryItems = getConversationSummaryDbItems(
 	ConversationSummariesDbFile,
@@ -24,11 +25,6 @@ export function exportConversation(
 		console.debug(`Skipping not uuid id '${id}'`);
 		return undefined;
 	}
-
-	if (existsSync(DataFolder)) {
-		rmSync(DataFolder, { recursive: true });
-	}
-	mkdirSync(DataFolder, { recursive: true });
 
 	const filePath = path.join(ConversationsFolder, fileName);
 
@@ -52,9 +48,11 @@ export function exportConversation(
 	const rawDataFilePath = path.join(DataFolder, `${fullName}_data.json`);
 	writeFileSync(rawDataFilePath, JSON.stringify(items, null, 2));
 
-	const texts: string[] = items.map((item) =>
-		getConversationTextFromParsedItems(item.parsedItems, item.stepType),
-	).filter(text => text !== undefined);
+	const texts: string[] = items
+		.map((item) =>
+			getConversationTextFromParsedItems(item.parsedItems, item.stepType),
+		)
+		.filter((text) => text !== undefined);
 	const exportData: ConversationExport = {
 		conversationId: id,
 		conversationName: name,
