@@ -67,7 +67,7 @@ export enum StepType {
 }
 
 export interface ConversationExport {
-	conversationId: string;
-	conversationName: string;
-	conversationTexts: string[];
+	id: string;
+	name: string;
+	texts: string[];
 }

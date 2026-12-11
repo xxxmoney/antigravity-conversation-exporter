@@ -4,7 +4,7 @@ import { validate as isValidUUID } from "uuid";
 import {
 	ConversationSummariesDbFile,
 	ConversationsFolder,
-	DataFolder,
+	DataOutputFolder,
 } from "./constants";
 import { getConversationTextFromParsedItems } from "./conversation";
 import { getConversationDbItems, getConversationSummaryDbItems } from "./db";
@@ -53,12 +53,15 @@ export function exportConversation(
 		)
 		.filter((text) => text !== undefined);
 	const exportData: ConversationExport = {
-		conversationId: id,
-		conversationName: name,
-		conversationTexts: texts,
+		id,
+		name,
+		texts,
 	};
 
-	const exportFilePath = path.join(DataFolder, `${fullName}_conversation.json`);
+	const exportFilePath = path.join(
+		DataOutputFolder,
+		`${fullName}_conversation.json`,
+	);
 	const exportJson = JSON.stringify(exportData, null, 2);
 	writeFileSync(exportFilePath, exportJson);
 

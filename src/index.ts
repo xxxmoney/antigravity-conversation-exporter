@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
-import { ConversationsFolder, DataFolder } from "./constants";
+import { ConversationsFolder, DataOutputFolder } from "./constants";
 import { exportConversation } from "./export";
 
 declare global {
@@ -15,7 +15,6 @@ BigInt.prototype.toJSON = function () {
 console.debug = () => {}; // Disable debug logs
 
 console.log("Listing conversation files...");
-
 const dbFileNames = readdirSync(ConversationsFolder).filter((file) =>
 	file.endsWith(".db"),
 );
@@ -23,10 +22,10 @@ console.log(
 	`Found '${dbFileNames.length}' conversation files in '${ConversationsFolder}'`,
 );
 
-if (existsSync(DataFolder)) {
-	rmSync(DataFolder, { recursive: true });
+if (existsSync(DataOutputFolder)) {
+	rmSync(DataOutputFolder, { recursive: true });
 }
-mkdirSync(DataFolder, { recursive: true });
+mkdirSync(DataOutputFolder, { recursive: true });
 
 for (const fileName of dbFileNames) {
 	console.log(`Processing conversation file: '${fileName}'...`);

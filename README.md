@@ -11,6 +11,7 @@
   - `npm install`
 
 ## Usage
+
 - Run the script:
   - `npm run start`
 - Conversation data are now in `/data` folder
