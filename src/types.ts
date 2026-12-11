@@ -66,11 +66,6 @@ export enum StepType {
 	LLM = 15,
 }
 
-export interface ConversationStep {
-	text: string;
-	data: ParsedItem[];
-}
-
 export interface ConversationExport {
 	conversationId: string;
 	conversationName: string;
