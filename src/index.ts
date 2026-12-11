@@ -25,12 +25,16 @@ console.log(
 
 for (const fileName of dbFileNames) {
 	console.log(`Processing conversation file: '${fileName}'...`);
-	const exportValid = exportConversation(fileName);
-	if (exportValid) {
-		console.log(
-			`Exported conversation name: '${exportValid.conversationName}' id: '${exportValid.conversationId}' file: '${fileName}'`,
-		);
-	} else {
-		console.warn(`Failed to export conversation file: '${fileName}'`);
+
+	try {
+		const exportedConversation = exportConversation(fileName);
+
+		if (exportedConversation) {
+			console.log(`Exported conversation file: '${fileName}'`);
+		} else {
+			console.log(`No conversation data exported for file: '${fileName}'`);
+		}
+	} catch (error) {
+		console.error(`Failed to export conversation file: '${fileName}'`, error);
 	}
 }
