@@ -10,12 +10,12 @@ import { type ParsedItem, StepType } from "./types";
 export function getConversationTextFromParsedItems(
 	parsedItems: ParsedItem[],
 	stepType: StepType,
-): string {
+): string | undefined {
 	switch (stepType) {
 		case StepType.User:
-			return getConversationText(parsedItems, 19, [2]);
+			return getConversationText(parsedItems, 19, 2);
 		case StepType.LLM:
-			return getConversationText(parsedItems, 20, [1, 3]);
+			return getConversationText(parsedItems, 20, 1);
 		default:
 			throw new Error(`Unsupported step type: '${stepType}'`);
 	}
@@ -24,8 +24,8 @@ export function getConversationTextFromParsedItems(
 function getConversationText(
 	data: ParsedItem[],
 	rootFieldNumber: number,
-	conversationTextFieldNumbers: number[],
-): string {
+	conversationTextFieldNumber: number,
+): string | undefined {
 	const rootObject: ParsedItem | undefined = data.find(
 		(item) => item.type.fieldNumber === rootFieldNumber,
 	);
@@ -41,13 +41,12 @@ function getConversationText(
 	const conversationText = rootObject.value.find(
 		(item) =>
 			typeof item === "object" &&
-			conversationTextFieldNumbers.includes(item.type.fieldNumber),
+			conversationTextFieldNumber === item.type.fieldNumber
 	);
 
 	if (conversationText === undefined) {
-		throw new Error(
-			`Conversation text with field number '${conversationTextFieldNumbers}' not found`,
-		);
+		console.debug(`Conversation text with field numbers '${conversationTextFieldNumber}' not found`)
+		return undefined;
 	}
 	if (typeof conversationText !== "object") {
 		throw new Error(`Conversation text is not an object`);
